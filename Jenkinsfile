@@ -46,6 +46,40 @@ pipeline {
                 }
             }
         }
+
+    stage('Docker Image Build') {
+    steps {
+        echo 'Building Docker Image...'
+        bat 'docker build -t %DOCKER_REPO%:%BUILD_NUMBER% .'
+    }
+}
+ 
+stage('Docker Image Tag') {
+    steps {
+        echo 'Tagging Docker Image...'
+        bat 'docker tag %DOCKER_REPO%:%BUILD_NUMBER% %DOCKER_REPO%:latest'
+    }
+}
+ 
+stage('Push to Docker Hub') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-credentials',
+                usernameVariable: 'DOCKER_USERNAME',
+                passwordVariable: 'DOCKER_PASSWORD'
+            )
+        ]) {
+            bat '''
+                echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                docker push %DOCKER_REPO%:%BUILD_NUMBER%
+                docker push %DOCKER_REPO%:latest
+                docker logout
+            '''
+        }
+    }
+}
+
     }
 
     post {
