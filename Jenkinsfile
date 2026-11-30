@@ -8,6 +8,10 @@ pipeline {
         maven 'Maven-3.10'
     }
 
+    environment {
+    DOCKER_REPO = 'dradityacr/calculator-jenkins'
+}
+
 
     stages {
         stage('SCM Synchronization') {
