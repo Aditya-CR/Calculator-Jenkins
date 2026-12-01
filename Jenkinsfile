@@ -65,8 +65,11 @@ stage('Docker Image Tag') {
     }
 }
  
+
 stage('Push to Docker Hub') {
+
     steps {
+
         withCredentials([
             usernamePassword(
                 credentialsId: 'dockerhub-credentials',
@@ -74,15 +77,49 @@ stage('Push to Docker Hub') {
                 passwordVariable: 'DOCKER_PASSWORD'
             )
         ]) {
+
             bat '''
+                @echo off
+
+                echo Logging in to Docker Hub...
+
                 echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+
+                if errorlevel 1 (
+                    echo Docker Hub login failed!
+                    exit /b 1
+                )
+
+                echo Pushing build-number image...
+
                 docker push %DOCKER_REPO%:%BUILD_NUMBER%
+
+                if errorlevel 1 (
+                    echo Docker image push failed!
+                    docker logout
+                    exit /b 1
+                )
+
+                echo Pushing latest image...
+
                 docker push %DOCKER_REPO%:latest
+
+                if errorlevel 1 (
+                    echo Latest image push failed!
+                    docker logout
+                    exit /b 1
+                )
+
+                echo Docker images pushed successfully!
+
                 docker logout
+
+                exit /b 0
             '''
         }
     }
 }
+
 
     }
 
