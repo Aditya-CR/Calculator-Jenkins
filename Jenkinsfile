@@ -67,6 +67,7 @@ stage('Docker Image Tag') {
  
 
 
+
 stage('Docker Hub Credential Verification') {
 
     steps {
@@ -86,16 +87,9 @@ stage('Docker Hub Credential Verification') {
 
                 echo Docker Username: %DOCKER_USERNAME%
 
-                if not defined DOCKER_PASSWORD (
-                    echo ERROR: Docker password not retrieved!
-                    exit /b 1
-                )
+                echo Testing Docker Hub authentication using PowerShell...
 
-                echo Docker password retrieved successfully.
-
-                echo Testing Docker Hub authentication...
-
-                echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin; exit $LASTEXITCODE"
 
                 if errorlevel 1 (
                     echo Jenkins Docker authentication failed!
