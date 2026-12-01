@@ -66,6 +66,53 @@ stage('Docker Image Tag') {
 }
  
 
+
+stage('Docker Hub Credential Verification') {
+
+    steps {
+
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-credentials',
+                usernameVariable: 'DOCKER_USERNAME',
+                passwordVariable: 'DOCKER_PASSWORD'
+            )
+        ]) {
+
+            bat '''
+                @echo off
+
+                echo Checking Jenkins credentials...
+
+                echo Docker Username: %DOCKER_USERNAME%
+
+                if not defined DOCKER_PASSWORD (
+                    echo ERROR: Docker password not retrieved!
+                    exit /b 1
+                )
+
+                echo Docker password retrieved successfully.
+
+                echo Testing Docker Hub authentication...
+
+                echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+
+                if errorlevel 1 (
+                    echo Jenkins Docker authentication failed!
+                    exit /b 1
+                )
+
+                echo Jenkins Docker authentication successful!
+
+                docker logout
+
+                exit /b 0
+            '''
+        }
+    }
+}
+
+        
 stage('Push to Docker Hub') {
 
     steps {
