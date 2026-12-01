@@ -107,6 +107,7 @@ stage('Docker Hub Credential Verification') {
 }
 
         
+
 stage('Push to Docker Hub') {
 
     steps {
@@ -124,23 +125,22 @@ stage('Push to Docker Hub') {
 
                 echo Logging in to Docker Hub...
 
-                echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin; exit $LASTEXITCODE"
 
-                if errorlevel 1 (
-                    echo Docker Hub login failed!
-                    exit /b 1
-                )
+                if errorlevel 1 exit /b 1
 
+                echo.
                 echo Pushing build-number image...
 
                 docker push %DOCKER_REPO%:%BUILD_NUMBER%
 
                 if errorlevel 1 (
-                    echo Docker image push failed!
+                    echo Build-number image push failed!
                     docker logout
                     exit /b 1
                 )
 
+                echo.
                 echo Pushing latest image...
 
                 docker push %DOCKER_REPO%:latest
@@ -151,7 +151,8 @@ stage('Push to Docker Hub') {
                     exit /b 1
                 )
 
-                echo Docker images pushed successfully!
+                echo.
+                echo Both images pushed successfully!
 
                 docker logout
 
@@ -160,7 +161,6 @@ stage('Push to Docker Hub') {
         }
     }
 }
-
 
     }
 
